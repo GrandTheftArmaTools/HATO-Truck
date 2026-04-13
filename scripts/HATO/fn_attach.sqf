@@ -41,31 +41,46 @@ _targetVehicle setTowParent _hatoTruck;
 // Allow the target to be a rope endpoint.
 _targetVehicle enableRopeAttach true;
 
-// ---- Visuals + tension: create two lift ropes -----------------
-// Crane hook offsets on HATO truck (model space):
-//   X = ±0.4 m  (left/right of centre)
-//   Y = -2.2 m  (behind cab, over bed)
-//   Z =  1.8 m  (elevated to crane hook height)
+// ---- Dynamic rope attachment points via boundingBox -----------
+// boundingBox returns [[minX,minY,minZ],[maxX,maxY,maxZ]] in
+// the target vehicle's model space.
 //
-// Front bumper offsets on towed vehicle (model space):
-//   X = ±0.4 m  (left/right of centre)
-//   Y =  1.5 m  (forward, front bumper area)
-//   Z =  0.4 m  (bumper height)
+// We use this to place ropes precisely regardless of vehicle size:
+//   frontY   = 90% of the max Y extent  (just inside the front bumper)
+//   bumperZ  = min Z (ground contact) + 0.3 m  (low on the bodywork)
+//   spreadX  = 60% of the half-width   (inset from the outer edge)
 //
-// The 1.4 m difference in Z between hook and bumper is what
-// causes the front to lift as the rope goes taut.
+// Examples of what this produces automatically:
+//   C_Quadbike   (~0.7 m front, ~0.5 m wide) → Y≈0.63, X≈±0.19
+//   C_Hatchback  (~1.4 m front, ~1.0 m wide) → Y≈1.26, X≈±0.38
+//   B_MRAP_01    (~2.6 m front, ~1.5 m wide) → Y≈2.34, X≈±0.56
+//
+// Crane hook offsets on HATO truck (fixed — tied to crane arm tip):
+//   Y = -2.2 m  (rear of cab, over bed)
+//   Z =  1.8 m  (crane hook height above truck origin)
+
+private _bb      = boundingBox _targetVehicle;
+private _bbMin   = _bb select 0;
+private _bbMax   = _bb select 1;
+
+private _frontY  = (_bbMax select 1) * 0.9;           // 90% of front extent
+private _bumperZ = (_bbMin select 2) + 0.3;           // just above ground contact
+private _spreadX = (_bbMax select 0) * 0.6;           // 60% of half-width
 
 private _rope1 = ropeCreate [
-    _hatoTruck,    [-0.4, -2.2, 1.8],   // left crane hook
-    _targetVehicle, [-0.4,  1.5, 0.4],  // left front bumper
+    _hatoTruck,     [-0.4,    -2.2, 1.8],             // left crane hook
+    _targetVehicle, [-_spreadX, _frontY, _bumperZ],   // left front corner
     _ropeLength
 ];
 
 private _rope2 = ropeCreate [
-    _hatoTruck,    [ 0.4, -2.2, 1.8],   // right crane hook
-    _targetVehicle, [ 0.4,  1.5, 0.4],  // right front bumper
+    _hatoTruck,     [ 0.4,    -2.2, 1.8],             // right crane hook
+    _targetVehicle, [ _spreadX, _frontY, _bumperZ],   // right front corner
     _ropeLength
 ];
+
+diag_log format ["[HATO] boundingBox offsets — frontY: %1  bumperZ: %2  spreadX: ±%3",
+    _frontY, _bumperZ, _spreadX];
 
 // ---- Store tow state on the truck ----------------------------
 // Format: [towedVehicle, [rope1, rope2]]

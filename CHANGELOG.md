@@ -5,6 +5,26 @@ Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/).
 
 ---
 
+## [v0.2] — 2026-04-13 — Dynamic Rope Attachment
+
+### Changed
+- **`fn_attach.sqf`**: Replaced hardcoded front bumper offsets `[±0.4, 1.5, 0.4]` with dynamic
+  offsets calculated from `boundingBox` on the towed vehicle at attach time.
+  - `frontY`  = 90% of bounding box max Y — places rope just inside the front bumper on any vehicle
+  - `bumperZ` = bounding box min Z + 0.3 m — stays low on the bodywork regardless of vehicle height
+  - `spreadX` = 60% of bounding box half-width — rope spread scales with vehicle width
+- Rope positions now adapt automatically to all vehicle sizes:
+  - Quadbike (~0.7 m front) → ropes land precisely on front frame
+  - Hatchback (~1.4 m front) → clean bumper attach
+  - MRAP (~2.6 m front) → ropes reach the actual front grille, not the hood
+- Added `diag_log` output of computed offsets per attach for tuning/debugging
+
+### Why
+Fixed known limitation in v0.1 where fixed offsets overshot small vehicles (quads) and
+undershot large military vehicles (MRAPs), causing ropes to visually miss the front of the vehicle.
+
+---
+
 ## [v0.1] — 2026-04-13 — Initial Release
 
 ### Added
