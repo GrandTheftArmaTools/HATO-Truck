@@ -25,8 +25,8 @@ private _crane = createVehicle ["Land_EngineCrane_01_F", [0,0,0], [], 0, "NONE"]
 _crane attachTo [_hatoTruck, [0, -1.6, 0.35]];
 
 // Orient crane arm to face rearward over the truck bed.
-// vectorDir = pointing backwards (-Y), vectorUp = straight up (+Z).
-_crane setVectorDirAndUp [[0, -1, 0], [0, 0, 1]];
+// vectorDir = pointing forwards (+Y) so crane arm faces rearward over the bed.
+_crane setVectorDirAndUp [[0, 1, 0], [0, 0, 1]];
 
 // Disable simulation on the crane so it doesn't collide or slide.
 _crane enableSimulation false;
@@ -43,5 +43,26 @@ _hatoTruck enableRopeAttach true;
 // Each truck also carries its own tow state variable.
 HATO_trucks pushBackUnique _hatoTruck;
 _hatoTruck setVariable ["HATO_activeTow", [], false];
+
+// ---- Add scroll-wheel action to toggle tow -------------------
+_hatoTruck addAction [
+    "<t color='#FFFF00'>Attach Tow</t>",
+    {
+        params ["_target", "_caller"];
+        if (driver _target != _caller) exitWith { hint "You must be the driver to use the tow."; };
+        private _towState = _target getVariable ["HATO_activeTow", []];
+        if (_towState isEqualTo []) then {
+            private _tgtVeh = [_target] call HATO_fnc_findTarget;
+            if (isNull _tgtVeh) then {
+                hint "No vehicle in range behind the truck.";
+            } else {
+                [_target, _tgtVeh] call HATO_fnc_attach;
+            };
+        } else {
+            [_target] call HATO_fnc_detach;
+        };
+    },
+    nil, 1.5, true, true, "", "driver _target == _caller"
+];
 
 diag_log format ["[HATO] Truck initialised: %1", _hatoTruck];
