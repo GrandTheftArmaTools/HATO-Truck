@@ -1,0 +1,34 @@
+// ============================================================
+// HATO Truck — Test Mission
+// Description: Eden Editor test mission for the HATO tow truck.
+//              Place C_Offroad_01_repair_F in Eden, preview,
+//              enter the truck and press B to attach/detach tow.
+// ============================================================
+
+author          = "GrandTheftArmaTools";
+onLoadName      = "HATO Truck Test";
+onLoadMission   = "Testing the HATO tow truck system.";
+briefingName    = "HATO Truck Test";
+
+// ============================================================
+// Functions — registered under tag HATO
+// All files live in scripts\HATO\fn_<name>.sqf
+// Call with: [args] call HATO_fnc_<name>
+// ============================================================
+class CfgFunctions
+{
+    class HATO
+    {
+        tag = "HATO";
+        class Truck
+        {
+            file = "scripts\HATO";
+            class init        {};   // Attach crane, enable rope, register truck
+            class findTarget  {};   // Scan behind HATO truck for towable vehicle
+            class getTier     {};   // Return tow tier (1/2/3) based on getMass
+            class attach      {};   // setTowParent + ropeCreate — attach tow
+            class detach      {};   // ropeDestroy + clearTowParent — release tow
+            class keyHandler  {};   // Display 46 KeyDown — B key toggle
+        };
+    };
+};
